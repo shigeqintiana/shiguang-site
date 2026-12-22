@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拾光小站 | 我的个人博客</title>
+    <style>
+        /* ========== 全局与变量 ========== */
+        :root{
+            --ink: #22303c;        /* 主文字色 */
+            --accent: #d97757;     /* 主题强调色 */
+            --bg: #fdfaf6;         /* 页面底色 */
+            --muted: #6b7a86;      /* 次要文字色 */
+            --card-bg: #ffffff;
+        }
+        *{ margin: 0; padding: 0; box-sizing: border-box; }
+        body{
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background-color: var(--bg);
+            color: var(--ink);
+            line-height: 1.8;
+            scroll-behavior: smooth;
+        }
+        /* 内容容器：居中、限宽，防止大屏文字铺满 */
+        .container{
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ========== 一、页面头部与导航 ========== */
+        header{
+            background: linear-gradient(135deg, #22303c 0%, #3b5166 100%);
+            color: #fff;
+            padding: 26px 0 22px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+        }
+        header h1{
+            text-align: center;
+            letter-spacing: 4px;
+            font-size: 30px;
+        }
+        header p.slogan{
+            text-align: center;
+            font-size: 14px;
+            color: rgba(255, 255, 255, .72);
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
+        /* 导航：Flex 横向排列并居中 */
+        nav ul{
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            list-style: none;
+            margin-top: 16px;
+        }
+        nav a{
+            display: block;
+            color: #fff;
+            text-decoration: none;
+            font-size: 15px;
+            padding: 7px 20px;
+            border-radius: 22px;
+            transition: background-color .3s, transform .3s;
+        }
+        /* 供 JS 切换的高亮类：鼠标移入时添加，移出时移除 */
+        nav a.active{
+            background-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* ========== 十个勤天悬浮语录 ========== */
+        header{
+            position: relative;
+            overflow: hidden;
+        }
+        .quote-track{
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .quote-bubble{
+            position: absolute;
+            white-space: nowrap;
+            font-size: 13px;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,.82);
+            background: rgba(255,255,255,.10);
+            border: 1px solid rgba(255,255,255,.18);
+            padding: 5px 13px;
+            border-radius: 18px;
+            animation: quoteFly linear infinite;
+        }
+        .quote-1{ top: 12%; animation-duration: 38s; animation-delay: -6s; }
+        .quote-2{ top: 48%; animation-duration: 42s; animation-delay: -20s; }
+        .quote-3{ top: 78%; animation-duration: 40s; animation-delay: -12s; }
+        .quote-4{ top: 28%; animation-duration: 44s; animation-delay: -30s; }
+        .quote-5{ top: 64%; animation-duration: 39s; animation-delay: -3s; }
+        .quote-6{ top: 86%; animation-duration: 41s; animation-delay: -25s; }
+        @keyframes quoteFly{
+            from{ transform: translateX(100vw); }
+            to{ transform: translateX(-100%); }
+        }
+        header .container{
+            position: relative;
+            z-index: 2;
+        }
+        @media screen and (max-width: 760px){
+            .quote-bubble{ font-size: 11px; padding: 4px 10px; }
+        }
+
+        /* ========== 二、个人简介区域 ========== */
+        .profile{
+            display: flex;                /* Flex 实现头像与文字左右排列 */
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 32px;
+            padding: 50px 0 34px;
+            text-align: left;
+        }
+        .profile img{
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;           /* 圆形头像 */
+            border: 4px solid #fff;
+            box-shadow: 0 8px 20px rgba(34, 48, 60, .18);
+            transition: transform .4s;
+        }
+        .profile img:hover{
+            transform: rotate(4deg) scale(1.05);
+        }
+        .profile-text h3{
+            font-size: 26px;
+            letter-spacing: 2px;
+            text-shadow: 1px 2px 3px rgba(217, 119, 87, .25);  /* 文字阴影 */
+        }
+        .profile-text p{
+            color: var(--muted);
+            margin-top: 6px;
+            max-width: 480px;
+        }
+        .tags{
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .tags span{
+            font-size: 12px;
+            padding: 3px 12px;
+            border-radius: 14px;
+            background-color: #f3e7df;
+            color: var(--accent);
+        }
+
+        /* ========== 三、主体内容区（关于我 / 博文展示 / 留言） ========== */
+        main section{
+            padding: 46px 0;
+            border-top: 1px dashed #e4dad0;
+            scroll-margin-top: 10px;
+        }
+        .section-title{
+            font-size: 22px;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+        /* 标题下方的小横线，做视觉分隔 */
+        .section-title::after{
+            content: "";
+            display: block;
+            width: 54px;
+            height: 3px;
+            margin-top: 8px;
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* 关于我：两列 Flex 布局 */
+        .about-wrap{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 22px;
+        }
+        .about-box{
+            flex: 1 1 300px;              /* 自适应宽度，窄屏自动换行 */
+            background-color: #fff;
+            padding: 22px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(34, 48, 60, .07);
+        }
+        .about-box h4{
+            font-size: 16px;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+        .about-box p{
+            font-size: 14.5px;
+            color: var(--muted);
+        }
+
+        /* 博文卡片：Flex 多行多列 */
+        .post-wrap{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: 24px;
+        }
+        .card{
+            flex: 0 1 calc((100% - 48px) / 3);   /* 一行三列，随屏宽自动折行 */
+            min-width: 260px;
+            background-color: var(--card-bg);
+            border-radius: 14px;                  /* 圆角 */
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(34, 48, 60, .10);   /* 阴影 */
+            transition: transform .35s ease, box-shadow .35s ease;  /* 悬浮平滑放大 */
+        }
+        .card:hover{
+            transform: scale(1.035);
+            box-shadow: 0 14px 28px rgba(34, 48, 60, .18);
+        }
+        .card img{
+            width: 100%;
+            height: 176px;
+            object-fit: cover;
+            display: block;
+        }
+        .card-body{
+            padding: 16px 18px 20px;
+        }
+        .card-body .meta{
+            font-size: 12px;
+            color: #9aa7b1;
+            letter-spacing: 1px;
+        }
+        .card-body h4{
+            font-size: 16px;
+            margin: 6px 0 8px;
+            line-height: 1.5;
+        }
+        .card-body p{
+            font-size: 13.5px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* 留言表单 */
+        .msg-form{
+            margin-top: 24px;
+            background-color: #fff;
+            padding: 28px 26px;
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(34, 48, 60, .08);
+        }
+        .form-item{
+            margin-bottom: 16px;
+        }
+        .form-item label{
+            display: block;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: var(--muted);
+        }
+        .form-item input,
+        .form-item textarea{
+            width: 100%;
+            padding: 11px 14px;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--ink);
+            background-color: #fbf8f4;
+            border: 1px solid #e6ded5;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color .3s, box-shadow .3s;
+        }
+        .form-item input:focus,
+        .form-item textarea:focus{
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(217, 119, 87, .14);
+        }
+        .form-item textarea{
+            height: 130px;
+            resize: vertical;
+        }
+        .form-btn{
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        button[type="submit"]{
+            padding: 11px 34px;
+            font-family: inherit;
+            font-size: 15px;
+            color: #fff;
+            background-color: var(--accent);
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: background-color .3s, transform .3s;
+        }
+        button[type="submit"]:hover{
+            background-color: #c1633f;
+            transform: translateY(-2px);
+        }
+        /* 提交成功后的提示文字，默认隐藏 */
+        #formTip{
+            font-size: 13.5px;
+            color: #2f8f63;
+            opacity: 0;
+            transition: opacity .4s;
+        }
+
+        /* ========== 四、返回顶部按钮 ========== */
+        #backTop{
+            position: fixed;          /* 固定定位，始终贴在右下角 */
+            right: 32px;
+            bottom: 36px;
+            width: 52px;
+            height: 52px;
+            line-height: 20px;
+            padding: 8px 0;
+            text-align: center;
+            font-size: 13px;
+            color: #fff;
+            background-color: var(--ink);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;            /* 初始隐藏，滚动后由 JS 显示 */
+            box-shadow: 0 6px 16px rgba(34, 48, 60, .28);
+            transition: background-color .3s, transform .3s;
+        }
+        #backTop:hover{
+            background-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        /* ========== 五、页脚 ========== */
+        footer{
+            margin-top: 20px;
+            padding: 34px 0 28px;
+            background-color: var(--ink);
+            color: rgba(255, 255, 255, .78);
+            text-align: center;
+            font-size: 13.5px;
+            line-height: 2;
+        }
+        footer .contact{
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px 28px;
+            margin-bottom: 10px;
+        }
+        footer .copyright{
+            color: rgba(255, 255, 255, .52);
+            font-size: 12.5px;
+        }
+
+        /* ========== 六、响应式：窄屏下调整布局 ========== */
+        @media screen and (max-width: 760px){
+            header h1{ font-size: 24px; }
+            .profile{ text-align: center; padding: 36px 0 26px; }
+            .profile-text p{ max-width: 100%; }
+            .cards, .post-wrap{ gap: 18px; }
+            .card{ flex: 1 1 100%; }
+            main section{ padding: 34px 0; }
+            #backTop{ right: 18px; bottom: 24px; }
+        }
+    </style>
+</head>
+<body id="home">
+
+    <!-- ========== 页面头部：标题 + 导航 ========== -->
+    <header>
+        <div class="quote-track">
+            <span class="quote-bubble quote-1">我们终于做了件有结果的事</span>
+            <span class="quote-bubble quote-2">扎根大地，向阳而生</span>
+            <span class="quote-bubble quote-3">相信土地的力量</span>
+            <span class="quote-bubble quote-4">土地是不会骗人的</span>
+            <span class="quote-bubble quote-5">念念不忘，必有回响</span>
+            <span class="quote-bubble quote-6">十个勤天，缺一不可</span>
+        </div>
+        <div class="container">
+            <h1>拾光小站</h1>
+            <p class="slogan">记录代码与生活里的细碎光</p>
+            <nav>
+                <ul>
+                    <li><a href="#home" class="nav-item">首页</a></li>
+                    <li><a href="#about" class="nav-item">关于我</a></li>
+                    <li><a href="#posts" class="nav-item">博文展示</a></li>
+                    <li><a href="#contact" class="nav-item">留言联系</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- ========== 个人简介区域 ========== -->
+        <section class="profile" id="profile">
+            <img src="images/avatar.jpg" alt="小北的个人头像">
+            <div class="profile-text">
+                <h3>你好！</h3>
+                <p>
+                    软件技术专业在读，兴趣在前端开发。喜欢把想法一行一行敲成能跑的网页，
+                    也喜欢在周末背着相机去街上走走。这个博客用来存放我的学习笔记与生活片段。
+                </p>
+                <div class="tags">
+                    <span>前端开发</span>
+                    <span>摄影</span>
+                    <span>甜点</span>
+                    <span>济南</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== 主体内容区 ========== -->
+        <main>
+
+            <!-- 关于我 -->
+            <section id="about">
+                <h2 class="section-title">关于我</h2>
+                <p style="color:#6b7a86; font-size:14.5px;">
+                    目前的学习重心是 HTML5 语义化结构、CSS3 布局与 JavaScript 基础交互，
+                    正在从"能做出页面"过渡到"能做出好维护的页面"。
+                </p>
+                <div class="about-wrap">
+                    <div class="about-box">
+                        <h4>学习方向</h4>
+                        <p>
+                            系统学习 HTML5 语义化标签与 CSS3 新特性，重点练习 Flex 布局；
+                            课下用 JavaScript 完成页面交互，最近在尝试把组件拆开重写，让结构更清楚。
+                        </p>
+                    </div>
+                    <div class="about-box">
+                        <h4>兴趣爱好</h4>
+                        <p>
+                            摄影偏爱扫街与自然光；甜点脑袋，甜食是好心情补给站；
+                            闲下来会读一点散文，偶尔把读到的句子记在博客的随笔里。
+                        </p>
+                    </div>
+                    <div class="about-box">
+                        <h4>关于本站</h4>
+                        <p>
+                            「拾光小站」是一个纯静态页面，用 HTML5 语义标签搭骨架，Flex 排布局，
+                            CSS3 做过渡效果，交互全部由页面内的 JavaScript 完成，没有引入任何框架。
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 博文展示：Flex 多行多列卡片 -->
+            <section id="posts">
+                <h2 class="section-title">博文展示</h2>
+                <p style="color:#6b7a86; font-size:14.5px;">近期更新的四篇，鼠标移到卡片上可以看看效果。</p>
+                <div class="post-wrap">
+
+                    <!-- 卡片 1 -->
+                    <article class="card">
+                        <img src="images/work4.jpg" alt="网页布局构思草图">
+                        <div class="card-body">
+                            <p class="meta">2026-11-18 · 前端笔记</p>
+                            <h4>从 div 堆砌到语义化结构的一次重写</h4>
+                            <p>把首页拆成 header、nav、main、section、article 之后，代码短了三分之一，读起来也顺了。</p>
+                        </div>
+                    </article>
+
+                    <!-- 卡片 2 -->
+                    <article class="card">
+                        <img src="images/work2.jpg" alt="秋天公园里的长椅与落叶">
+                        <div class="card-body">
+                            <p class="meta">2026-11-10 · 生活随笔</p>
+                            <h4>济南的秋天，一条走不完的路</h4>
+                            <p>下午四点出门，从湖边的长椅一路走到桥头。光落在银杏上，像被谁调亮了一格。</p>
+                        </div>
+                    </article>
+
+                    <!-- 卡片 3 -->
+                    <article class="card">
+                        <img src="images/work1.jpg" alt="桌面上的笔记本电脑与代码">
+                        <div class="card-body">
+                            <p class="meta">2026-11-03 · 学习记录</p>
+                            <h4>我的第一个 JavaScript 交互</h4>
+                            <p>用一个 onmouseover 切换 class，让导航项亮起来的那一刻，页面第一次"活"了。</p>
+                        </div>
+                    </article>
+
+                    <!-- 卡片 4 -->
+                    <article class="card">
+                        <img src="images/work3.jpg" alt="手冲咖啡的滤杯与手冲壶">
+                        <div class="card-body">
+                            <p class="meta">2026-10-26 · 日常手记</p>
+                            <h4>周末甜点：奶油小方的温柔练习</h4>
+                            <p>淡奶油打发至硬性发泡，糖量配比1:10。先铺上一层胚体打底，剩下的交给冷藏，急不来。</p>
+                        </div>
+                    </article>
+
+                </div>
+            </section>
+
+            <!-- 留言联系表单 -->
+            <section id="contact">
+                <h2 class="section-title">给我留言</h2>
+                <p style="color:#6b7a86; font-size:14.5px;">读到哪篇觉得有意思，或者想交流前端学习，都可以留一句话给我。</p>
+                <form class="msg-form" id="msgForm" action="#" method="post">
+                    <div class="form-item">
+                        <label for="username">姓名</label>
+                        <input type="text" id="username" name="username" placeholder="怎么称呼你？">
+                    </div>
+                    <div class="form-item">
+                        <label for="email">邮箱</label>
+                        <input type="text" id="email" name="email" placeholder="用于接收回复的邮箱">
+                    </div>
+                    <div class="form-item">
+                        <label for="message">留言内容</label>
+                        <textarea id="message" name="message" placeholder="想说的话写在这里……"></textarea>
+                    </div>
+                    <div class="form-btn">
+                        <button type="submit">提交留言</button>
+                        <span id="formTip">已收到，谢谢你的留言！</span>
+                    </div>
+                </form>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ========== 返回顶部按钮 ========== -->
+    <button id="backTop" title="回到顶部">回到<br>顶部</button>
+
+    <!-- ========== 页脚 ========== -->
+    <footer>
+        <div class="container">
+            <div class="contact">
+                <span>邮箱：xiaoxu@example.com</span>
+                <span>GitHub：github.com/xiaoxu</span>
+                <span>所在地：山东 · 济南</span>
+            </div>
+            <p class="copyright">&copy; 2026 拾光小站 · 小徐的个人博客　保留所有权利</p>
+        </div>
+    </footer>
+
+    <script>
+        /* ============================================================
+           交互一：导航高亮
+           鼠标移入导航项时添加 active 类（背景高亮 + 上移），
+           鼠标移出时移除该类，恢复原样。
+           ============================================================ */
+        var navItems = document.querySelectorAll('.nav-item');
+        for (var i = 0; i < navItems.length; i++) {
+            navItems[i].onmouseover = function () {
+                this.classList.add('active');
+            };
+            navItems[i].onmouseout = function () {
+                this.classList.remove('active');
+            };
+        }
+
+        /* ============================================================
+           交互二：返回顶部
+           监听页面滚动，滚动距离超过 200px 时显示按钮，否则隐藏；
+           点击按钮用 scrollTo 的 smooth 行为平滑回到页面顶部。
+           ============================================================ */
+        var backTop = document.getElementById('backTop');
+
+        window.onscroll = function () {
+            var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            if (scrollTop > 200) {
+                backTop.style.display = 'block';
+            } else {
+                backTop.style.display = 'none';
+            }
+        };
+
+        backTop.onclick = function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        /* ============================================================
+           交互三：留言表单非空验证
+           点击提交时检查姓名、邮箱（先去掉首尾空格），只要有一项为空，
+           就弹出 alert 提示并阻止表单提交；都填写了则显示成功提示。
+           ============================================================ */
+        var msgForm = document.getElementById('msgForm');
+        var formTip = document.getElementById('formTip');
+
+        msgForm.onsubmit = function (event) {
+            var uname = document.getElementById('username').value.trim();
+            var mail = document.getElementById('email').value.trim();
+
+            if (uname === '' || mail === '') {
+                alert('姓名和邮箱不能为空，请补充后再提交！');
+                event.preventDefault();   // 阻止表单提交
+                return false;
+            }
+
+            /* 邮箱格式的简单校验（作业要求之外的补充判断） */
+            if (mail.indexOf('@') === -1) {
+                alert('邮箱格式好像不太对，请检查是否漏了 @ 符号。');
+                event.preventDefault();
+                return false;
+            }
+
+            /* 简单场景不真正提交后端，先给一个收到留言的反馈 */
+            event.preventDefault();
+            formTip.style.opacity = '1';
+            msgForm.reset();
+            setTimeout(function () {
+                formTip.style.opacity = '0';
+            }, 3000);
+            return false;
+        };
+
+        /* 悬浮语录初始位置 */
+        var quotes = document.querySelectorAll('.quote-bubble');
+        for (var q = 0; q < quotes.length; q++) {
+            quotes[q].style.left = (q * 18) + '%';
+        }
+    </script>
+</body>
+</html>
